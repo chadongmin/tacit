@@ -2,13 +2,15 @@
   import { onMount } from 'svelte'
   import { backend, errorText } from './backend.js'
 
-  const STEPS = ['Summaries', 'Agent', 'Transcription', 'Speech model', 'Permissions']
+  const STEPS = ['Summaries', 'Agents', 'Transcription', 'Speech model', 'Permissions']
   const SPEECH = 3
 
   let opts = $state(null)
   let rec = $state(null) // what this Mac suggests; null while looking
   let loadError = $state('')
   let choices = $state(null)
+  let selectedAgents = $state([])
+  let agents = $derived(rec?.agents.filter((a) => a.name !== 'both') ?? [])
   let step = $state(0) // index into STEPS; STEPS.length is the done screen
 
   // Summaries: the provider must answer before anything is saved, because
@@ -67,6 +69,7 @@
         // First run starts from the recommendation. Afterwards it starts from
         // what the user has; the recommendation is shown beside it.
         choices = { ...(o.configured ? o.choices : r.choices) }
+        selectedAgents = choices.skill_agent === 'both' ? agents.map((a) => a.name) : [choices.skill_agent]
       })
       .catch((e) => (loadError = errorText(e)))
     const offModel = backend.onModelProgress((p) => (progress = p))
@@ -144,6 +147,7 @@
     saving = true
     saveError = ''
     try {
+      choices.skill_agent = selectedAgents.length === 2 ? 'both' : selectedAgents[0]
       await backend.apply($state.snapshot(choices))
       opts = await backend.options() // the speech model step needs the new model
       // That step only downloads: with the model already here there is nothing to do.
@@ -336,24 +340,21 @@
   {:else if step === 1}
     <section>
       <h2>Where should Tacit install its skills?</h2>
-      <p class="muted">Use these skills to search your notes and save conversations.</p>
+      <p class="muted">Select one or more agents to search your notes and save conversations.</p>
 
-      <div class="choices" role="radiogroup" aria-label="Agent">
-        {#each rec.agents as a}
-          <label class="option" class:selected={choices.skill_agent === a.name}>
-            <input type="radio" name="agent" checked={choices.skill_agent === a.name} onchange={() => (choices.skill_agent = a.name)} />
-            <span>
-              <strong>{a.label} {#if a.recommended}<span class="tag">Recommended</span>{/if}</strong>
-              <small>{a.installed ? 'Found on this Mac.' : 'Not found on this Mac.'}</small>
-            </span>
+      <div class="choices" role="group" aria-label="Agents">
+        {#each agents as a}
+          <label class="option agent" class:selected={selectedAgents.includes(a.name)}>
+            <input type="checkbox" name="agent" value={a.name} bind:group={selectedAgents} />
+            <strong>{a.label}</strong>
+            <small class:ok={a.installed}>{a.installed ? 'Detected' : 'Not detected'}</small>
           </label>
         {/each}
       </div>
-      {@render advice(['skill_agent'], 'skill_agent')}
 
       <footer>
         <button onclick={() => (step = 0)}>Back</button>
-        <button class="primary" onclick={() => (step = 2)}>Next</button>
+        <button class="primary" onclick={() => (step = 2)} disabled={selectedAgents.length === 0}>Next</button>
       </footer>
     </section>
   {:else if step === 2}
@@ -460,10 +461,10 @@
       <ul class="tips">
         <li><strong>Menu bar</strong><small>Tacit lives there. The icon shows when it is listening or hearing you.</small></li>
         <li><strong>Notes</strong><small>Everything you say lands in <code>~/.tacit</code> as Markdown. Open Notes from the menu to search it.</small></li>
-        {#if choices.skill_agent === 'claude' || choices.skill_agent === 'both'}
+        {#if selectedAgents.includes('claude')}
           <li><strong>Claude Code</strong><small>Find notes with <code>/tacit.knowledge</code>.</small></li>
         {/if}
-        {#if choices.skill_agent === 'codex' || choices.skill_agent === 'both'}
+        {#if selectedAgents.includes('codex')}
           <li><strong>Codex</strong><small>Find notes with <code>$tacit.knowledge</code>.</small></li>
         {/if}
       </ul>
@@ -479,6 +480,9 @@
 </main>
 
 <style>
+  .option.agent { align-items: center; }
+  .agent small { margin-left: auto; }
+  .agent input { margin: 0; }
   .done { align-items: flex-start; }
   .badge {
     width: 44px;
