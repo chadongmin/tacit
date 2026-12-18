@@ -31,22 +31,18 @@ Install with the command above rather than a browser download: Tacit.app isn't n
 
 - **Just talk.** The menu-bar icon shows whether tacit is listening and when it hears speech. There is nothing to press.
 - **Notes build up on their own.** Everything you say becomes a note with a title, keywords, and a short summary. Browse them by day and search them from the menu-bar icon.
-- **Your AI can use them.** Ask Claude Code about something you said last week and it finds the note.
+- **Your AI can use them.** Ask Claude Code or Codex about something you said last week and it finds the note.
 
-## Use with Claude
+## Use with Claude Code or Codex
 
-tacit adds two commands to [Claude Code](https://docs.anthropic.com/en/docs/claude-code):
+Choose Claude Code, Codex, or both during setup. If you already use tacit, run `tacit setup` to change your choice. The agent you choose here searches and saves notes. You can still use Ollama for summaries.
 
-```
-/tacit.knowledge summarize the search ranking discussion from earlier
-/tacit.knowledge find the API design we talked about last week
-/tacit.knowledge any ideas about the onboarding flow from last month?
+| Task | Claude Code | Codex |
+|---|---|---|
+| Search notes | `/tacit.knowledge find last week's API design` | `$tacit.knowledge find last week's API design` |
+| Save the current conversation | `/tacit.memorize` | `$tacit.memorize` |
 
-/tacit.memorize                       # save the current conversation as a note
-/tacit.memorize skill development     # optional hint for how to file it
-```
-
-Notes saved with `/tacit.memorize` are found by `/tacit.knowledge` like anything you said aloud.
+You can add a hint when saving a conversation, for example `$tacit.memorize skill development`. Both agents search the same notes, including the ones you recorded by voice.
 
 ## Privacy
 
@@ -67,7 +63,7 @@ Open **Settings** from the menu-bar icon. The ones most people change:
 
 - macOS 13 or later, Apple Silicon
 - [Ollama](https://ollama.com) or the [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) to organize notes
-- The Claude Code CLI to use `/tacit.knowledge` and `/tacit.memorize` (the only agent supported today)
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) or [Codex](https://developers.openai.com/codex/skills/) to search and save notes through an agent
 
 ## Contributing
 

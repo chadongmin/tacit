@@ -1,6 +1,6 @@
 ---
 source: [tacit/core/internal/components/skill-installer, tacit/app/cli]
-verified: a6db5d7
+verified: 2677809
 ---
 
 # Skills
@@ -18,7 +18,7 @@ The agent already runs shell commands, and the knowledge base is plain files, so
 
 ## Agent support
 
-Only Claude is supported today; the configured agent name selects the install directory, so another agent means adding a directory mapping.
+Setup installs the same two skills for Claude Code (`~/.claude/skills`), Codex (`~/.agents/skills`), or both. The choice also applies when reinstalling skills. Changing it leaves previously installed files in place.
 
 ## Keeping skills correct
 

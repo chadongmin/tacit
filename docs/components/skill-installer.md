@@ -1,10 +1,10 @@
 ---
 source: [tacit/core/internal/components/skill-installer]
-verified: f938cbf
+verified: 2677809
 ---
 
 # skill-installer
 
-Embeds the two skill files in the binary and installs them into an agent's skills directory. Content and behaviour are in [skills](../concepts/skills.md).
+Embeds the two skill files in the binary and copies them to the selected agents' skills directories. Content and behaviour are in [skills](../concepts/skills.md).
 
-Also lists the supported agents and whether each is installed, so onboarding can recommend one and a new agent is added in one place.
+Each setup option groups the CLI commands to detect with the directories to install into. Users can select an agent even when its CLI is missing from the app’s search path.

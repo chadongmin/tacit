@@ -1,6 +1,6 @@
 ---
 source: [tacit/app/desktop]
-verified: bf2e54a
+verified: 2677809
 ---
 
 # app/desktop: the menu-bar app

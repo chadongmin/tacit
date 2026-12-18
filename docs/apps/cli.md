@@ -1,6 +1,6 @@
 ---
 source: [tacit/app/cli]
-verified: f938cbf
+verified: 2677809
 ---
 
 # app/cli: the `tacit` command
