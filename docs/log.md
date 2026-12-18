@@ -20,3 +20,4 @@ Append-only. One line per change: date, what, why.
 - 2026-10-13: Added the app icon (AppIcon.icns) to Tacit.app. Updated packaging-mac; checked against 9fc340b.
 - 2026-10-13: Replaced the app icon artwork (AppIcon.icns); no structural change, so packaging-mac is unchanged.
 - 2026-12-18: Setup can install skills for Codex, Claude Code or both. Updated skills, skill-installer and onboard. Checked the CLI and desktop docs against 2677809.
+- 2026-12-18: Documented how to select agents in the desktop setup window. Checked against 290f616.
