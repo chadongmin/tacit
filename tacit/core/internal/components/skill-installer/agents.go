@@ -2,23 +2,37 @@ package skillinstaller
 
 import "os/exec"
 
-// Agent is an AI agent tacit can install its skills for.
+type target struct {
+	command string
+	dir     string
+}
+
+// Agent is one choice in setup. Each target gets the same embedded skills.
 type Agent struct {
 	Name    string `json:"name"`
 	Label   string `json:"label"`
-	Command string `json:"-"`
+	targets []target
 }
 
 // Agents lists the supported agents. The first is the default.
-var Agents = []Agent{
-	{Name: "claude", Label: "Claude Code", Command: "claude"},
-}
+var (
+	claude = target{command: "claude", dir: ".claude"}
+	codex  = target{command: "codex", dir: ".agents"}
+	Agents = []Agent{
+		{Name: "claude", Label: "Claude Code", targets: []target{claude}},
+		{Name: "codex", Label: "Codex", targets: []target{codex}},
+		{Name: "both", Label: "Claude Code and Codex", targets: []target{claude, codex}},
+	}
+)
 
-// Installed reports whether the agent's CLI is on PATH. Skills can be
-// installed for an agent that is not, but they would sit unused.
+// Installed reports whether every CLI in this choice is on PATH.
 func (a Agent) Installed() bool {
-	_, err := exec.LookPath(a.Command)
-	return err == nil
+	for _, target := range a.targets {
+		if _, err := exec.LookPath(target.command); err != nil {
+			return false
+		}
+	}
+	return len(a.targets) > 0
 }
 
 // AgentNames returns the names of the supported agents.

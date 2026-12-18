@@ -80,19 +80,23 @@ function makeFake() {
       await wait(500)
       return {
         choices: {
-          llm_provider: 'ollama', llm_model: 'qwen3.5', skill_agent: 'claude',
+          llm_provider: 'ollama', llm_model: 'qwen3.5', skill_agent: 'both',
           language: 'auto', whisper_model: 'large-v3-turbo',
         },
         reasons: {
           llm_provider: 'Ollama is running here, so summaries stay on this Mac.',
           llm_model: 'qwen3.5 gave the best titles in our testing. It is not installed yet; download it below.',
-          skill_agent: 'Claude Code is installed, so your notes can be searched from it.',
+          skill_agent: 'Claude Code and Codex are installed. You can search your notes from either one.',
           language: 'Your Mac lists en and ko, so Tacit detects the language as you speak. Pick one if you only speak that.',
           whisper_model: 'This Mac has 32 GB of RAM. large-v3-turbo uses about 2.1 GB of RAM while transcribing and is the most accurate choice that fits.',
         },
         claude_available: true,
         ollama: { installed: true, running: true, models: ollamaHasModel ? ['qwen3.5:latest', 'llama3.2:latest'] : ['llama3.2:latest'] },
-        agents: [{ name: 'claude', label: 'Claude Code', installed: true, recommended: true }],
+        agents: [
+          { name: 'claude', label: 'Claude Code', installed: true },
+          { name: 'codex', label: 'Codex', installed: true },
+          { name: 'both', label: 'Claude Code and Codex', installed: true, recommended: true },
+        ],
         whisper_models: [
           { name: 'base', download_mb: 142, ram_mb: 388 },
           { name: 'small', download_mb: 466, ram_mb: 852 },

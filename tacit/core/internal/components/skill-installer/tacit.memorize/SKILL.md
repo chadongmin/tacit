@@ -2,8 +2,8 @@
 name: tacit.memorize
 description: |
   Summarize the current session and save it to the tacit knowledge base (~/.tacit/memory/).
-  TRIGGER when: the user invokes /tacit.memorize, wants to save the current conversation to memory, or asks to record what was discussed.
-  DO NOT TRIGGER for: querying existing knowledge (use /tacit.knowledge instead).
+  TRIGGER when: the user invokes /tacit.memorize or $tacit.memorize, wants to save the current conversation to memory, or asks to record what was discussed.
+  DO NOT TRIGGER for: querying existing knowledge (use tacit.knowledge instead).
 ---
 
 # tacit Memorize — Session → Knowledge Entry
@@ -23,7 +23,7 @@ Read the current conversation and extract:
 - **summary**: Bullet list of key insights, decisions, and learnings — write in the conversation's language
 - **content**: Detailed notes — background, context, rationale, specifics — write in the conversation's language
 
-If the user provided a hint with the command (e.g. `/tacit.memorize skill development`), use it to guide the title.
+If the user provided a hint with the command (e.g. `/tacit.memorize skill development` or `$tacit.memorize skill development`), use it to guide the title.
 
 ### Step 2 — Determine the file path
 
@@ -50,7 +50,7 @@ mkdir -p ~/.tacit/memory
 
 ### Step 3 — Write the file
 
-Write the file using the Write tool at the exact path from Step 2. Use this format:
+Write the file at the exact path from Step 2. Use this format:
 
 ```
 ---

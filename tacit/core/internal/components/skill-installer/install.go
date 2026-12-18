@@ -7,30 +7,32 @@ import (
 	"path/filepath"
 )
 
-// AgentSkillsDir returns the skills directory for the given AI agent.
-func AgentSkillsDir(agent string) (string, error) {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "", err
-	}
-	switch agent {
-	case "claude":
-		return filepath.Join(home, ".claude", "skills"), nil
-	default:
-		return "", fmt.Errorf("unknown skill agent %q", agent)
-	}
-}
-
-// Install copies the embedded skill files into the given agent's skills
-// directory and returns the destination paths written.
+// Install returns the files written, including any completed before an error.
 func Install(agent string) ([]string, error) {
-	skillsDir, err := AgentSkillsDir(agent)
+	home, err := os.UserHomeDir()
 	if err != nil {
 		return nil, err
 	}
+	for _, a := range Agents {
+		if a.Name != agent {
+			continue
+		}
+		var installed []string
+		for _, target := range a.targets {
+			paths, err := installInto(filepath.Join(home, target.dir, "skills"))
+			installed = append(installed, paths...)
+			if err != nil {
+				return installed, err
+			}
+		}
+		return installed, nil
+	}
+	return nil, fmt.Errorf("unknown skill agent %q", agent)
+}
 
+func installInto(skillsDir string) ([]string, error) {
 	var installed []string
-	err = fs.WalkDir(FS, ".", func(path string, d fs.DirEntry, err error) error {
+	err := fs.WalkDir(FS, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -51,8 +53,5 @@ func Install(agent string) ([]string, error) {
 		installed = append(installed, dest)
 		return nil
 	})
-	if err != nil {
-		return installed, err
-	}
-	return installed, nil
+	return installed, err
 }

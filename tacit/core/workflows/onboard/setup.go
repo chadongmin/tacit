@@ -42,7 +42,7 @@ var DefaultOllamaModel = settingmanager.DefaultConfig().LLMModel
 // new recommendations, a changed default — and they are shown the window once
 // more. Leave it alone for everything else: it is not the app's version, and a
 // window on every update would be noise.
-const CurrentRevision = 1
+const CurrentRevision = 2
 
 // Needed reports whether the user should be shown onboarding: setup has never
 // run, or it ran before the current revision.

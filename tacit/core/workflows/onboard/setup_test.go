@@ -297,3 +297,43 @@ func TestCheckProvider_RejectsInvalidChoices(t *testing.T) {
 		t.Error("CheckProvider accepted an unknown provider")
 	}
 }
+
+func TestApply_CodexSkills(t *testing.T) {
+	for _, agent := range []string{"codex", "both"} {
+		t.Run(agent, func(t *testing.T) {
+			home := isolate(t)
+			c := Defaults()
+			c.SkillAgent = agent
+			res, err := Apply(c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cfg, err := settingmanager.LoadWithOverride(res.ReferencePath, res.OverridePath)
+			if err != nil || cfg.SkillAgent != agent {
+				t.Fatalf("loading skill agent %q: %+v, %v", agent, cfg, err)
+			}
+
+			dirs := []string{".agents"}
+			if agent == "both" {
+				dirs = append(dirs, ".claude")
+			} else if _, err := os.Stat(filepath.Join(home, ".claude")); !os.IsNotExist(err) {
+				t.Fatal("Codex setup touched the Claude directory")
+			}
+			if len(res.InstalledSkills) != 2*len(dirs) {
+				t.Fatalf("unexpected installed skills: %v", res.InstalledSkills)
+			}
+			for _, dir := range dirs {
+				for _, name := range []string{"tacit.knowledge", "tacit.memorize"} {
+					path := filepath.Join(home, dir, "skills", name, "SKILL.md")
+					data, err := os.ReadFile(path)
+					if err != nil || !strings.Contains(string(data), "name: "+name+"\n") {
+						t.Fatalf("missing or invalid skill %s: %v", path, err)
+					}
+				}
+			}
+			if _, err := InstallSkills(cfg.SkillAgent); err != nil {
+				t.Fatalf("reinstall: %v", err)
+			}
+		})
+	}
+}

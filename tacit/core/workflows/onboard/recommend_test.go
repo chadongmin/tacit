@@ -1,6 +1,10 @@
 package onboard
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 func TestRecommendLanguage(t *testing.T) {
 	cases := []struct {
@@ -94,5 +98,30 @@ func TestRecommend_ProducesValidChoices(t *testing.T) {
 	isolate(t)
 	if err := Recommend(t.Context()).Choices.Validate(); err != nil {
 		t.Errorf("recommended choices are invalid: %v", err)
+	}
+}
+
+func TestRecommendAgent(t *testing.T) {
+	for _, tc := range []struct {
+		commands []string
+		want     string
+	}{
+		{nil, "claude"},
+		{[]string{"claude"}, "claude"},
+		{[]string{"codex"}, "codex"},
+		{[]string{"claude", "codex"}, "both"},
+	} {
+		bin := t.TempDir()
+		t.Setenv("PATH", bin)
+		for _, command := range tc.commands {
+			if err := os.WriteFile(filepath.Join(bin, command), nil, 0755); err != nil {
+				t.Fatal(err)
+			}
+		}
+		r := &Recommendation{Reasons: map[string]string{}}
+		r.recommendAgent()
+		if r.Choices.SkillAgent != tc.want {
+			t.Errorf("with %v: got %q, want %q", tc.commands, r.Choices.SkillAgent, tc.want)
+		}
 	}
 }

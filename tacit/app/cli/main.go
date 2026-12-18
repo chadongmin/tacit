@@ -102,7 +102,8 @@ func printUsage() {
 	fmt.Fprintf(os.Stderr, `tacit - STT Knowledge DB
 
 Usage:
-  tacit setup                  Install Claude Code skill for knowledge base
+  tacit setup                  Set up transcription, summaries and agent skills
+  tacit install-skills         Reinstall skills for the configured agent(s)
   tacit listen                 Start the voice capture daemon (foreground)
   tacit stop                   Stop the voice capture daemon
   tacit status [--json]        Check daemon status
@@ -187,7 +188,7 @@ func cmdSetup() {
 			curAgent = i
 		}
 	}
-	c.SkillAgent = rec.Agents[ask("Step 3/5", "Select AI agent for skill installation", onboard.ReasonAgent, agents, recAgent, curAgent)].Name
+	c.SkillAgent = rec.Agents[ask("Step 3/5", "Where should tacit install its skills?", onboard.ReasonAgent, agents, recAgent, curAgent)].Name
 
 	// Step 4: transcription language. Fixing the language (instead of "auto")
 	// meaningfully reduces wrong-language / hallucinated transcriptions.
@@ -319,7 +320,11 @@ func printFindings(rec *onboard.Recommendation) {
 	default:
 		fmt.Println("  Ollama         : not found")
 	}
-	fmt.Printf("  Claude Code    : %s\n", map[bool]string{true: "found", false: "not found"}[rec.ClaudeAvailable])
+	for _, a := range rec.Agents {
+		if a.Name != "both" {
+			fmt.Printf("  %-15s: %s\n", a.Label, map[bool]string{true: "found", false: "not found"}[a.Installed])
+		}
+	}
 	if rec.MemoryGB > 0 {
 		fmt.Printf("  Memory         : %d GB\n", rec.MemoryGB)
 	}

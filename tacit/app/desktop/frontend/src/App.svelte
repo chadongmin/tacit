@@ -335,8 +335,8 @@
     </section>
   {:else if step === 1}
     <section>
-      <h2>Which AI agent should find your notes?</h2>
-      <p class="muted">Tacit installs a skill so the agent can search what you've said.</p>
+      <h2>Where should Tacit install its skills?</h2>
+      <p class="muted">Use these skills to search your notes and save conversations.</p>
 
       <div class="choices" role="radiogroup" aria-label="Agent">
         {#each rec.agents as a}
@@ -460,7 +460,12 @@
       <ul class="tips">
         <li><strong>Menu bar</strong><small>Tacit lives there. The icon shows when it is listening or hearing you.</small></li>
         <li><strong>Notes</strong><small>Everything you say lands in <code>~/.tacit</code> as Markdown. Open Notes from the menu to search it.</small></li>
-        <li><strong>In Claude</strong><small><code>/tacit.knowledge</code> finds your notes from inside Claude.</small></li>
+        {#if choices.skill_agent === 'claude' || choices.skill_agent === 'both'}
+          <li><strong>Claude Code</strong><small>Find notes with <code>/tacit.knowledge</code>.</small></li>
+        {/if}
+        {#if choices.skill_agent === 'codex' || choices.skill_agent === 'both'}
+          <li><strong>Codex</strong><small>Find notes with <code>$tacit.knowledge</code>.</small></li>
+        {/if}
       </ul>
       {#if !opts.model.present}
         <p class="muted">The speech model isn't downloaded yet; Tacit will fetch it the first time it starts listening.</p>

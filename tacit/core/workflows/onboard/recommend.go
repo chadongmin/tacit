@@ -118,7 +118,7 @@ func (r *Recommendation) recommendAgent() {
 	pick := -1
 	for i, a := range skillinstaller.Agents {
 		installed := a.Installed()
-		if installed && pick < 0 {
+		if installed && (pick < 0 || a.Name == "both") {
 			pick = i
 		}
 		r.Agents = append(r.Agents, AgentOption{Agent: a, Installed: installed})
@@ -126,6 +126,8 @@ func (r *Recommendation) recommendAgent() {
 	if pick < 0 {
 		pick = 0
 		r.Reasons[ReasonAgent] = fmt.Sprintf("No supported agent was found on this Mac. %s is the default; the skills are ready for when you install it.", skillinstaller.Agents[0].Label)
+	} else if r.Agents[pick].Name == "both" {
+		r.Reasons[ReasonAgent] = "Claude Code and Codex are installed. You can search your notes from either one."
 	} else {
 		r.Reasons[ReasonAgent] = fmt.Sprintf("%s is installed, so your notes can be searched from it.", skillinstaller.Agents[pick].Label)
 	}

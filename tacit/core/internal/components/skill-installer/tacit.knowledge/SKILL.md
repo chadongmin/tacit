@@ -20,11 +20,11 @@ tacit get <file-path>                    — Print full content of a specific en
 
 ## Process
 
-When the user invokes `/tacit.knowledge <prompt>`, extract the time window from the prompt if mentioned (e.g. "today", "this week", "last hour"). If no time is specified, default to **1h** for list.
+When the user invokes `/tacit.knowledge <prompt>` (Claude Code) or `$tacit.knowledge <prompt>` (Codex), extract the time window from the prompt if mentioned (e.g. "today", "this week", "last hour"). If no time is specified, default to **1h** for list.
 
-### Step 1 — Run list agent and search agent IN PARALLEL
+### Step 1 — Run list and search in parallel
 
-**List agent** — retrieves recent entries:
+**List** — retrieves recent entries:
 ```bash
 tacit list <duration>
 ```
@@ -32,18 +32,17 @@ tacit list <duration>
 - Parse the output: each entry has `[datetime] title`, `File: <path>`, and optionally `Summary: <first line>`
 - Collect all file paths from the output
 
-**Search agent** — finds topically relevant entries:
+**Search** — finds topically relevant entries:
 1. Extract 2–4 keywords from the user's prompt (nouns, domain terms, key verbs)
 2. Run `tacit search <keyword>` for each keyword to maximize recall. If a time window was identified, pass `--duration <d>` to narrow results (e.g. `tacit search --duration 1h <keyword>`)
 3. Collect all unique file paths from results
 4. Deduplicate across keywords
 
-Each agent returns: a list of `{ file_path, title, created_at, summary_snippet }` objects.
+Collect both sets of results as `{ file_path, title, created_at, summary_snippet }` objects.
 
 ### Step 2 — Merge results
 
-In the main thread:
-- Union the file paths from both agents, deduplicated
+- Combine the file paths from both commands and remove duplicates
 - If a file path appears in both, it is high-confidence relevant — prioritize it
 - Limit to the **5 most relevant** entries to avoid context overload (prefer recent + multi-source matches)
 
